@@ -1,0 +1,16 @@
+# Activate only after approving dependency automation and its data transfers.
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      collector:
+        patterns:
+          - "go.opentelemetry.io/collector*"
+          - "github.com/open-telemetry/opentelemetry-collector-contrib*"
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

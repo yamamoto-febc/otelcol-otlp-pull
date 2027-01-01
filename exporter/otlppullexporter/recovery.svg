@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="740" height="348" viewBox="0 0 740 348" role="img" aria-labelledby="title desc">
+  <title id="title">Recovery creates a new attempt, not a restored claim</title>
+  <desc id="desc">In this example a persistent queue recovers in-flight request X after a Source restart. Its old active attempt A is discarded. The next push of request X creates a new attempt B. Recovery of the request is conditional, not guaranteed.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#006858"/></marker>
+  </defs>
+  <style>
+    text { font-family: Arial, sans-serif; font-size: 18px; fill: #162e48; text-anchor: middle }
+    .heading { font-size: 22px; font-weight: bold }
+    .label { font-size: 20px; font-weight: bold }
+    .detail { font-size: 17px }
+    .data { fill: #006858 }
+    .lost { fill: #9b3c35 }
+  </style>
+  <rect width="740" height="348" rx="12" fill="#fbfcfe"/>
+  <text class="heading" x="370" y="32">Example: successful queue recovery</text>
+  <text class="heading" x="155" y="75">Before restart</text>
+  <text class="heading" x="585" y="75">After restart</text>
+
+  <path d="M370 80V309" stroke="#8397ac" stroke-width="1.5" stroke-dasharray="5 5"/>
+  <rect x="16" y="93" width="278" height="80" rx="7" fill="#e8f0f9" stroke="#284b85" stroke-width="1.8"/>
+  <text x="155" y="118">Persistent queue</text>
+  <text class="label" x="155" y="142">Request X</text>
+  <text class="detail" x="155" y="162">In flight</text>
+
+  <rect x="446" y="93" width="278" height="80" rx="7" fill="#e8f0f9" stroke="#284b85" stroke-width="1.8"/>
+  <text x="585" y="118">Recovered request</text>
+  <text class="label" x="585" y="142">Request X</text>
+  <text class="detail" x="585" y="162">Ready for dispatch</text>
+  <rect x="296" y="100" width="148" height="24" rx="4" fill="#fbfcfe"/>
+  <text class="detail data" x="370" y="118">If recovered</text>
+  <path d="M294 137H446" stroke="#006858" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+
+  <path d="M155 173V218" stroke="#006858" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+  <text class="detail data" x="228" y="199">Current push</text>
+  <rect x="16" y="218" width="278" height="74" rx="7" fill="#f0f3f7" stroke="#8397ac" stroke-width="1.8" stroke-dasharray="7 4"/>
+  <text class="label" x="155" y="247">Active attempt A</text>
+  <text class="detail" x="155" y="273">ID and claim · Memory only</text>
+  <path d="M294 255H356" stroke="#9b3c35" stroke-width="2.5" stroke-dasharray="5 4"/>
+  <path d="M362 247l16 16m0-16l-16 16" stroke="#9b3c35" stroke-width="3"/>
+  <text class="detail lost" x="370" y="287">Discarded</text>
+
+  <rect x="446" y="218" width="278" height="74" rx="7" fill="#e2f6ee" stroke="#006858" stroke-width="1.8" stroke-dasharray="7 4"/>
+  <text class="label data" x="585" y="247">New attempt B</text>
+  <text class="detail" x="585" y="273">New ID and claim state</text>
+  <path d="M585 173V218" stroke="#006858" stroke-width="2.5" fill="none" marker-end="url(#arrow)"/>
+  <text class="detail data" x="654" y="199">Next push</text>
+
+  <text class="detail" x="370" y="332">Request recovery depends on retry settings and storage.</text>
+</svg>

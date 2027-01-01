@@ -1,0 +1,8 @@
+**
+!builder.yaml
+!go.mod
+!go.sum
+!exporter/otlppullexporter/*.go
+!receiver/otlppullreceiver/*.go
+!internal/wire/*.go
+**/*_test.go

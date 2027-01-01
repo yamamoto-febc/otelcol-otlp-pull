@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="414" viewBox="0 0 800 414" role="img" aria-labelledby="title desc">
+  <title id="title">Deployment patterns and Source process affinity</title>
+  <desc id="desc">Fixed assignments route Central A to Source A and Central B to Source B. Shared Source deployments allow two Central Collectors to compete for attempts on the same Source. A multi-backend endpoint without process affinity may send Pull to Source A and ReportResult to Source B, where the attempt is unknown.</desc>
+  <defs>
+    <marker id="rpc-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#284b85"/></marker>
+    <marker id="error-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#9b3c35"/></marker>
+  </defs>
+  <style>
+    text { font-family: Arial, sans-serif; font-size: 18px; fill: #162e48; text-anchor: middle }
+    .heading { font-size: 22px; font-weight: bold }
+    .label { font-size: 19px; font-weight: bold }
+    .detail { font-size: 17px }
+    .panel { fill: #eef3f8; stroke: #8397ac; stroke-width: 1.5 }
+    .node { fill: white; stroke: #47637e; stroke-width: 1.5 }
+    .rpc { fill: #284b85 }
+    .data { fill: #006858 }
+    .error { fill: #9b3c35 }
+  </style>
+  <rect width="800" height="414" rx="12" fill="#fbfcfe"/>
+  <rect class="panel" x="12" y="12" width="248" height="352" rx="8"/>
+  <rect class="panel" x="270" y="12" width="260" height="352" rx="8"/>
+  <rect x="540" y="12" width="248" height="352" rx="8" fill="#fbefed" stroke="#ad6962" stroke-width="1.5"/>
+
+  <text class="heading" x="136" y="40">Fixed assignment</text>
+  <text class="detail" x="136" y="65">Dedicated Source endpoints</text>
+  <rect class="node" x="22" y="86" width="108" height="50" rx="5"/>
+  <rect class="node" x="142" y="86" width="108" height="50" rx="5"/>
+  <text x="76" y="116">Central A</text>
+  <text x="196" y="116">Central B</text>
+  <path d="M76 136V240" fill="none" stroke="#284b85" stroke-width="2.4" marker-end="url(#rpc-arrow)"/>
+  <path d="M196 136V240" fill="none" stroke="#284b85" stroke-width="2.4" marker-end="url(#rpc-arrow)"/>
+  <rect x="22" y="240" width="108" height="55" rx="5" fill="#e2f6ee" stroke="#006858" stroke-width="1.5"/>
+  <rect x="142" y="240" width="108" height="55" rx="5" fill="#e2f6ee" stroke="#006858" stroke-width="1.5"/>
+  <text x="76" y="273">Source A</text>
+  <text x="196" y="273">Source B</text>
+  <text class="label data" x="136" y="324">Separate assignments</text>
+  <text class="detail" x="136" y="346">No cross-routing</text>
+
+  <text class="heading" x="400" y="40">Shared Source</text>
+  <text class="detail" x="400" y="65">Same fixed endpoint</text>
+  <rect class="node" x="286" y="86" width="108" height="50" rx="5"/>
+  <rect class="node" x="406" y="86" width="108" height="50" rx="5"/>
+  <text x="340" y="116">Central A</text>
+  <text x="460" y="116">Central B</text>
+  <path d="M340 136V175L382 240" fill="none" stroke="#284b85" stroke-width="2.4" marker-end="url(#rpc-arrow)"/>
+  <path d="M460 136V175L418 240" fill="none" stroke="#284b85" stroke-width="2.4" marker-end="url(#rpc-arrow)"/>
+  <text class="detail rpc" x="400" y="163">Compete</text>
+  <rect x="322" y="240" width="156" height="55" rx="5" fill="#e2f6ee" stroke="#006858" stroke-width="1.5"/>
+  <text x="400" y="263">Source A</text>
+  <text class="detail" x="400" y="284">One claim / attempt</text>
+  <text class="label data" x="400" y="324">No broadcast</text>
+  <text class="detail" x="400" y="346">No fairness guarantee</text>
+
+  <text class="heading error" x="664" y="40">Misrouted result</text>
+  <text class="detail" x="664" y="65">No process affinity</text>
+  <rect class="node" x="610" y="86" width="108" height="50" rx="5"/>
+  <text x="664" y="116">Central A</text>
+  <path d="M664 136V151" fill="none" stroke="#284b85" stroke-width="2.4" marker-end="url(#rpc-arrow)"/>
+  <rect x="552" y="151" width="224" height="42" rx="5" fill="#fff" stroke="#ad6962"/>
+  <text class="detail" x="664" y="177">Multi-backend endpoint</text>
+  <path d="M610 193V240" fill="none" stroke="#284b85" stroke-width="2.4" marker-end="url(#rpc-arrow)"/>
+  <path d="M730 193V240" fill="none" stroke="#9b3c35" stroke-width="2.4" stroke-dasharray="6 4" marker-end="url(#error-arrow)"/>
+  <text class="detail rpc" x="582" y="218">Pull</text>
+  <text class="detail error" x="675" y="218">ReportResult</text>
+  <rect class="node" x="550" y="240" width="108" height="55" rx="5"/>
+  <rect x="670" y="240" width="108" height="55" rx="5" fill="#fff" stroke="#ad6962"/>
+  <text x="604" y="262">Source A</text>
+  <text class="detail" x="604" y="283">Claim</text>
+  <text x="724" y="262">Source B</text>
+  <text class="detail error" x="724" y="283">NotFound</text>
+  <text class="label error" x="664" y="324">Wrong process</text>
+  <text class="detail" x="664" y="346">Example of misrouting</text>
+
+  <text class="detail" x="400" y="389">RPC direction shown. Both Pull and ReportResult must reach the same Source process.</text>
+</svg>

@@ -1,0 +1,61 @@
+name: Linux network isolation
+on:
+  workflow_dispatch:
+    inputs:
+      reviewed_sha:
+        description: Full commit SHA reviewed for privileged isolation
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  GOWORK: 'off'
+  GOTOOLCHAIN: local
+  GOPRIVATE: github.com/yamamoto-febc/otelcol-otlp-pull
+  GOVCS: 'private:off,public:git|hg'
+  GOPROXY: https://proxy.golang.org
+  GOSUMDB: sum.golang.org
+
+jobs:
+  isolation:
+    # After manual review, set the repository variable ISOLATION_REVIEWED_SHA
+    # to the exact commit approved for this run. Clear it after the run.
+    if: github.ref == 'refs/heads/main' && github.sha == inputs.reviewed_sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Require the manually approved repository SHA
+        env:
+          APPROVED_SHA: ${{ vars.ISOLATION_REVIEWED_SHA }}
+          REQUESTED_SHA: ${{ inputs.reviewed_sha }}
+        run: |
+          [[ "$REQUESTED_SHA" =~ ^[0-9a-f]{64}$ ]]
+          test "$REQUESTED_SHA" = "$GITHUB_SHA"
+          test "$APPROVED_SHA" = "$GITHUB_SHA"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify checkout and isolation prerequisites
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          command -v unshare ip nft setpriv python3 sudo
+          test "$(id -u)" -ne 0
+      - uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
+        with:
+          version: '2026.12.3'
+          cache: false
+          install_args: --locked go github:open-telemetry/opentelemetry-collector-releases
+      - name: Verify Go version
+        run: |
+          go telemetry off
+          test "$(go env GOVERSION)" = "go$(mise current go)"
+      - name: Build the reviewed Collector
+        run: make build
+      - name: Run the isolation suite in a dedicated network namespace
+        run: make isolation

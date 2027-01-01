@@ -1,0 +1,37 @@
+version: "2"
+linters:
+  default: none
+  enable:
+    - asasalint
+    - bidichk
+    - bodyclose
+    - durationcheck
+    - errcheck
+    - errorlint
+    - exhaustive
+    - gosec
+    - ineffassign
+    - loggercheck
+    - makezero
+    - nilerr
+    - nilnesserr
+    - nolintlint
+    - spancheck
+    - staticcheck
+    - testifylint
+    - thelper
+    - tparallel
+    - unconvert
+    - unused
+    - usetesting
+    - wastedassign
+  settings:
+    nolintlint:
+      require-specific: true
+      require-explanation: true
+      allow-unused: false
+    testifylint:
+      # Keep exact comparisons for configuration defaults.
+      disable:
+        - float-compare
+        - equal-values

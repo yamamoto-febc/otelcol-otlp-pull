@@ -1,0 +1,8 @@
+[tools]
+go = "1.27.5"
+"github:open-telemetry/opentelemetry-collector-releases" = { version = "0.167.0", version_prefix = "cmd/builder/v", bin = "ocb" }
+protoc = "33.5"
+"go:google.golang.org/protobuf/cmd/protoc-gen-go" = "1.36.11"
+"go:google.golang.org/grpc/cmd/protoc-gen-go-grpc" = "1.6.0"
+"go:golang.org/x/vuln/cmd/govulncheck" = "1.11.0"
+golangci-lint = "2.16.0"

@@ -1,0 +1,79 @@
+x-telemetrygen: &telemetrygen
+  image: ghcr.io/open-telemetry/opentelemetry-collector-contrib/telemetrygen:v0.167.0
+  depends_on:
+    source:
+      condition: service_healthy
+  networks: [ingress]
+
+services:
+  source:
+    image: ${COMPOSE_PROJECT_NAME}-collector:0.167.0
+    pull_policy: build
+    build:
+      context: ../..
+      dockerfile: examples/docker-compose/Dockerfile
+    command: ["--config=/collector.yaml"]
+    volumes:
+      - ./source.yaml:/collector.yaml:ro
+      - queue:/queue
+    networks: [ingress, collection]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8888/metrics"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+
+  central:
+    image: ${COMPOSE_PROJECT_NAME}-collector:0.167.0
+    pull_policy: never
+    command: ["--config=/collector.yaml"]
+    volumes:
+      - ./central.yaml:/collector.yaml:ro
+    networks: [collection]
+    depends_on:
+      source:
+        condition: service_healthy
+      lgtm:
+        condition: service_healthy
+
+  lgtm:
+    image: grafana/otel-lgtm:0.44.0
+    environment:
+      # Tempo 3.1 defaults to /var/tempo for its live store.
+      TEMPO_EXTRA_ARGS: >-
+        -live-store.wal.path=/data/tempo/live-store
+        -live-store.shutdown_marker_dir=/data/tempo/shutdown-marker
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks: [collection]
+    volumes:
+      - data:/data
+      - ./prometheus.yaml:/otel-lgtm/prometheus.yaml:ro
+      - ./grafana/provisioning.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/otlp-pull.yaml:ro
+      - ./grafana/otlp-pull-overview.json:/otel-lgtm/grafana/conf/provisioning/dashboards/otlp-pull/otlp-pull-overview.json:ro
+
+  telemetrygen-metrics:
+    <<: *telemetrygen
+    command: >-
+      metrics --otlp-endpoint=source:4317 --otlp-insecure --service=otlp-pull-demo
+      --duration=inf --rate=1 --batch=false --allow-export-failures
+
+  telemetrygen-logs:
+    <<: *telemetrygen
+    command: >-
+      logs --otlp-endpoint=source:4317 --otlp-insecure --service=otlp-pull-demo
+      --duration=inf --rate=1 --batch=false --allow-export-failures
+
+  telemetrygen-traces:
+    <<: *telemetrygen
+    command: >-
+      traces --otlp-endpoint=source:4317 --otlp-insecure --service=otlp-pull-demo
+      --duration=inf --rate=1 --batch=false --allow-export-failures
+
+networks:
+  ingress:
+  collection:
+
+volumes:
+  queue:
+  data:

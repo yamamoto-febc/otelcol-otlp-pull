@@ -1,0 +1,40 @@
+receivers:
+  otlp_pull:
+    endpoint: source:14317
+    tls:
+      insecure: true
+    poll_interval: 200ms
+    timeout: 3s
+
+exporters:
+  otlp:
+    endpoint: lgtm:4317
+    tls:
+      insecure: true
+    # Return the downstream result to the receiver within its processing timeout.
+    timeout: 2s
+    sending_queue:
+      enabled: false
+    retry_on_failure:
+      enabled: false
+
+service:
+  telemetry:
+    metrics:
+      level: normal
+      readers:
+        - pull:
+            exporter:
+              prometheus:
+                host: 0.0.0.0
+                port: 8888
+  pipelines:
+    metrics:
+      receivers: [otlp_pull]
+      exporters: [otlp]
+    logs:
+      receivers: [otlp_pull]
+      exporters: [otlp]
+    traces:
+      receivers: [otlp_pull]
+      exporters: [otlp]

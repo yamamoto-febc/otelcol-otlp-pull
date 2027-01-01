@@ -1,0 +1,23 @@
+dist:
+  name: otlp-pull-collector
+  output_path: ./build
+  otelcol_version: 0.167.0
+exporters:
+  - gomod: github.com/yamamoto-febc/otelcol-otlp-pull v0.0.0
+    import: github.com/yamamoto-febc/otelcol-otlp-pull/exporter/otlppullexporter
+    name: otlppullexporter
+  - gomod: go.opentelemetry.io/collector/exporter/debugexporter v0.167.0
+  - gomod: go.opentelemetry.io/collector/exporter/otlpexporter v0.167.0
+receivers:
+  - gomod: github.com/yamamoto-febc/otelcol-otlp-pull v0.0.0
+    import: github.com/yamamoto-febc/otelcol-otlp-pull/receiver/otlppullreceiver
+    name: otlppullreceiver
+  - gomod: go.opentelemetry.io/collector/receiver/otlpreceiver v1.73.0
+extensions:
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/extension/storage/filestorage v0.167.0
+  - gomod: github.com/open-telemetry/opentelemetry-collector-contrib/extension/basicauthextension v0.167.0
+providers:
+  - gomod: go.opentelemetry.io/collector/confmap/provider/fileprovider v1.73.0
+  - gomod: go.opentelemetry.io/collector/confmap/provider/envprovider v1.73.0
+replaces:
+  - github.com/yamamoto-febc/otelcol-otlp-pull => ..

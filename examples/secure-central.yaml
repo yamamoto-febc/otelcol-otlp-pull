@@ -1,0 +1,35 @@
+# Use synthetic data on loopback. The debug exporter prints payloads.
+# Set AUTH_DIR to a protected directory with the trust certificate as server.pem
+# and the password matching the Source htpasswd entry for central as password.
+extensions:
+  basic_auth:
+    client_auth:
+      username: central
+      password_file: ${env:AUTH_DIR}/password
+receivers:
+  otlp_pull:
+    endpoint: ${env:SOURCE:-127.0.0.1:14317}
+    tls:
+      ca_file: ${env:AUTH_DIR}/server.pem
+    auth:
+      authenticator: basic_auth
+    poll_interval: 200ms
+exporters:
+  debug:
+    verbosity: detailed
+    sampling_initial: 100
+service:
+  extensions: [basic_auth]
+  telemetry:
+    metrics:
+      level: none
+  pipelines:
+    metrics:
+      receivers: [otlp_pull]
+      exporters: [debug]
+    logs:
+      receivers: [otlp_pull]
+      exporters: [debug]
+    traces:
+      receivers: [otlp_pull]
+      exporters: [debug]

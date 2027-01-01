@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="430" viewBox="0 0 760 430" role="img" aria-labelledby="title desc">
+  <title id="title">Six independent polling loops and client connections</title>
+  <desc id="desc">The Central Collector has a separate loop and gRPC client connection for each of three signals and two Source endpoints. Source A is unavailable, so its loops wait after errors. Source B is reachable and its three loops can continue independently.</desc>
+  <defs>
+    <marker id="rpc-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#284b85"/></marker>
+    <marker id="loop-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#47637e"/></marker>
+  </defs>
+  <style>
+    text { font-family: Arial, sans-serif; font-size: 18px; fill: #162e48; text-anchor: middle }
+    .heading { font-size: 22px; font-weight: bold }
+    .label { font-size: 19px; font-weight: bold }
+    .detail { font-size: 17px }
+    .panel { fill: #eef3f8; stroke: #8397ac; stroke-width: 1.5 }
+    .loop { fill: white; stroke: #47637e; stroke-width: 1.5 }
+    .offline { fill: #9b3c35 }
+    .online { fill: #006858 }
+  </style>
+  <rect width="760" height="430" rx="12" fill="#fbfcfe"/>
+  <rect class="panel" x="12" y="12" width="736" height="220" rx="10"/>
+  <text class="heading" x="380" y="42">Central Collector</text>
+  <text class="detail" x="380" y="65">otlp_pull receiver · One gRPC client connection per loop</text>
+  <rect x="24" y="80" width="350" height="138" rx="7" fill="#fbefed" stroke="#ad6962" stroke-width="1.5"/>
+  <rect x="386" y="80" width="350" height="138" rx="7" fill="#e9f6f0" stroke="#438b79" stroke-width="1.5"/>
+  <text class="label" x="199" y="106">Endpoint A</text>
+  <text class="label" x="561" y="106">Endpoint B</text>
+
+  <!-- One loop per (signal, endpoint) pair. -->
+  <g>
+    <rect class="loop" x="34" y="120" width="104" height="85" rx="5"/>
+    <rect class="loop" x="147" y="120" width="104" height="85" rx="5"/>
+    <rect class="loop" x="260" y="120" width="104" height="85" rx="5"/>
+    <rect class="loop" x="396" y="120" width="104" height="85" rx="5"/>
+    <rect class="loop" x="509" y="120" width="104" height="85" rx="5"/>
+    <rect class="loop" x="622" y="120" width="104" height="85" rx="5"/>
+    <text x="86" y="143">Metrics</text><text x="199" y="143">Logs</text><text x="312" y="143">Traces</text>
+    <text x="448" y="143">Metrics</text><text x="561" y="143">Logs</text><text x="674" y="143">Traces</text>
+    <g stroke="#47637e" stroke-width="2.2" fill="none" marker-end="url(#loop-arrow)">
+      <path d="M92 157a12 12 0 1 0 5 14"/>
+      <path d="M205 157a12 12 0 1 0 5 14"/>
+      <path d="M318 157a12 12 0 1 0 5 14"/>
+      <path d="M454 157a12 12 0 1 0 5 14"/>
+      <path d="M567 157a12 12 0 1 0 5 14"/>
+      <path d="M680 157a12 12 0 1 0 5 14"/>
+    </g>
+    <text class="detail" x="86" y="195">Poll loop</text><text class="detail" x="199" y="195">Poll loop</text><text class="detail" x="312" y="195">Poll loop</text>
+    <text class="detail" x="448" y="195">Poll loop</text><text class="detail" x="561" y="195">Poll loop</text><text class="detail" x="674" y="195">Poll loop</text>
+  </g>
+
+  <!-- Blue arrows show RPC direction; red dashed paths show failed RPCs, not live transports. -->
+  <g stroke="#9b3c35" stroke-width="2.2" fill="none" stroke-dasharray="6 4">
+    <path d="M86 205V289"/><path d="M199 205V289"/><path d="M312 205V289"/>
+  </g>
+  <g stroke="#9b3c35" stroke-width="2.4" fill="none">
+    <path d="M80 289l12 12m0-12l-12 12"/><path d="M193 289l12 12m0-12l-12 12"/><path d="M306 289l12 12m0-12l-12 12"/>
+  </g>
+  <g stroke="#284b85" stroke-width="2.2" fill="none" marker-end="url(#rpc-arrow)">
+    <path d="M448 205V313"/><path d="M561 205V313"/><path d="M674 205V313"/>
+  </g>
+
+  <rect x="24" y="313" width="350" height="85" rx="7" fill="#fbefed" stroke="#ad6962" stroke-width="1.5"/>
+  <text class="heading" x="199" y="342">Source A</text>
+  <text class="detail offline" x="199" y="366">Unavailable · RPC errors</text>
+  <text class="detail offline" x="199" y="388">Loops wait after failed polls</text>
+  <rect x="386" y="313" width="350" height="85" rx="7" fill="#e9f6f0" stroke="#438b79" stroke-width="1.5"/>
+  <text class="heading" x="561" y="342">Source B</text>
+  <text class="detail online" x="561" y="366">Reachable</text>
+  <text class="detail online" x="561" y="388">Loops continue independently</text>
+  <text class="detail" x="380" y="420">An unavailable Source does not block the other loops.</text>
+</svg>

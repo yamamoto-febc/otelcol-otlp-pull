@@ -1,0 +1,31 @@
+# Use synthetic data on loopback. The debug exporter prints payloads.
+receivers:
+  otlp_pull:
+    endpoint: ${env:SOURCE:-127.0.0.1:14317}
+    tls:
+      insecure: true
+    poll_interval: 200ms
+exporters:
+  debug:
+    verbosity: detailed
+    sampling_initial: 100
+service:
+  telemetry:
+    metrics:
+      level: normal
+      readers:
+        - pull:
+            exporter:
+              prometheus:
+                host: 127.0.0.1
+                port: ${env:CENTRAL_METRICS_PORT:-8889}
+  pipelines:
+    metrics:
+      receivers: [otlp_pull]
+      exporters: [debug]
+    logs:
+      receivers: [otlp_pull]
+      exporters: [debug]
+    traces:
+      receivers: [otlp_pull]
+      exporters: [debug]

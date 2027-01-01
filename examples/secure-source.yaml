@@ -1,0 +1,42 @@
+# Use synthetic data on loopback.
+# TLS and Basic authentication protect the pull listener. OTLP ingress uses plaintext.
+# Set AUTH_DIR to a protected directory with server.pem, server.key and an
+# htpasswd file for central. Match the certificate SAN to the address Central uses.
+# The 3s timeout can trigger a retry before Central reports success.
+extensions:
+  basic_auth:
+    htpasswd:
+      file: ${env:AUTH_DIR}/htpasswd
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: ${env:INGRESS:-127.0.0.1:4317}
+exporters:
+  otlp_pull:
+    endpoint: ${env:SOURCE:-127.0.0.1:14317}
+    tls:
+      cert_file: ${env:AUTH_DIR}/server.pem
+      key_file: ${env:AUTH_DIR}/server.key
+    auth:
+      authenticator: basic_auth
+    timeout: 3s
+    retry_on_failure:
+      initial_interval: 200ms
+      max_interval: 1s
+      max_elapsed_time: 0s
+service:
+  extensions: [basic_auth]
+  telemetry:
+    metrics:
+      level: none
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      exporters: [otlp_pull]
+    logs:
+      receivers: [otlp]
+      exporters: [otlp_pull]
+    traces:
+      receivers: [otlp]
+      exporters: [otlp_pull]

@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package otlppull.v1;
+option go_package = "github.com/yamamoto-febc/otelcol-otlp-pull/internal/wire";
+
+service OTLPPullService {
+  rpc Pull(PullRequest) returns (PullResponse);
+  rpc ReportResult(ReportResultRequest) returns (ReportResultResponse);
+}
+
+enum Signal {
+  SIGNAL_UNSPECIFIED = 0;
+  METRICS = 1;
+  LOGS = 2;
+  TRACES = 3;
+}
+
+message PullRequest {
+  Signal signal = 1;
+}
+
+// An empty response means no attempt is available for the requested signal.
+message PullResponse {
+  string attempt_id = 1;
+  // Serialized OTLP Export{Metrics,Logs,Trace}ServiceRequest.
+  bytes payload = 2;
+}
+
+enum Result {
+  RESULT_UNSPECIFIED = 0;
+  ACCEPTED = 1;
+  RETRYABLE = 2;
+  PERMANENT = 3;
+}
+
+message ReportResultRequest {
+  string attempt_id = 1;
+  Result result = 2;
+}
+
+message ReportResultResponse {}

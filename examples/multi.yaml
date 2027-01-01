@@ -1,0 +1,25 @@
+# Use synthetic data on loopback. The debug exporter prints payloads.
+receivers:
+  otlp_pull:
+    endpoints: ["${env:SOURCE:-127.0.0.1:14317}", "${env:SECOND_SOURCE:-127.0.0.1:14318}"]
+    tls:
+      insecure: true
+    poll_interval: 200ms
+exporters:
+  debug:
+    verbosity: detailed
+    sampling_initial: 100
+service:
+  telemetry:
+    metrics:
+      level: none
+  pipelines:
+    metrics:
+      receivers: [otlp_pull]
+      exporters: [debug]
+    logs:
+      receivers: [otlp_pull]
+      exporters: [debug]
+    traces:
+      receivers: [otlp_pull]
+      exporters: [debug]

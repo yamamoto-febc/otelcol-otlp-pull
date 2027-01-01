@@ -1,0 +1,7 @@
+[tagpr]
+    releaseBranch = main
+    versionFile = VERSION
+    vPrefix = true
+    changelog = false
+    release = false
+    templateText = "Release {{.NextVersion}}\n\n## Change\n\nVERSION とリリース対象を確認してください。マージ後に tagpr が {{.NextVersion}} のタグを作成します。\n\n## Verification\n\n必須チェックの結果と未検証事項を確認し、メンテナーの承認を得てください。"

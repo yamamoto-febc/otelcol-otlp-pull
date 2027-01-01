@@ -1,0 +1,50 @@
+exporters:
+  otlp_pull:
+    endpoint: 127.0.0.1:14318
+    timeout: 20s
+    sending_queue:
+      queue_size: 256
+      num_consumers: 64
+      block_on_overflow: true
+      batch:
+        sizer: items
+        min_size: 2
+        max_size: 4
+        flush_timeout: 1s
+    retry_on_failure:
+      initial_interval: 200ms
+      max_interval: 1s
+      max_elapsed_time: 0s
+  otlp_pull/direct:
+    sending_queue:
+      enabled: false
+    retry_on_failure:
+      enabled: false
+  otlp_pull/unknown:
+    sending_queue:
+      queue_szie: 128
+  otlp_pull/endpoint:
+    endpoint: ""
+  otlp_pull/timeout:
+    timeout: 0s
+  otlp_pull/queue_size:
+    sending_queue:
+      queue_size: 0
+  otlp_pull/no_consumers:
+    sending_queue:
+      num_consumers: 0
+  otlp_pull/too_many_consumers:
+    sending_queue:
+      num_consumers: 65
+  otlp_pull/storage_wait:
+    sending_queue:
+      storage: file_storage
+      wait_for_result: true
+  otlp_pull/batch:
+    sending_queue:
+      batch:
+        min_size: 4
+        max_size: 2
+  otlp_pull/retry:
+    retry_on_failure:
+      max_elapsed_time: 1s

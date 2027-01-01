@@ -1,0 +1,30 @@
+name: Prepare release
+on:
+  push:
+    branches: [main]
+
+# Activate only in the public module repository after reviewing the release gates.
+permissions: {}
+concurrency:
+  group: tagpr-main
+  cancel-in-progress: false
+
+jobs:
+  tagpr:
+    if: github.repository == 'yamamoto-febc/otelcol-otlp-pull' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: Songmu/tagpr@73186501bab29a71f1a712b7b2268ee84ba29ed4 # v1.22.1
+        with:
+          version: v1.22.1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

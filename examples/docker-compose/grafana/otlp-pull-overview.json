@@ -1,0 +1,293 @@
+{
+  "uid": "otlp-pull-overview",
+  "title": "OTLP Pull Overview",
+  "schemaVersion": 41,
+  "refresh": "5s",
+  "time": {
+    "from": "now-5m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Collector availability",
+      "type": "stat",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"x": 0, "y": 0, "w": 5, "h": 8},
+      "interval": "5s",
+      "description": "Prometheus scrape status. A failed scrape reports Down.",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Down",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "Up",
+                  "color": "green"
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{job=\"otlp-pull\"}",
+          "legendFormat": "{{role}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "graphMode": "none",
+        "colorMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "last"
+          ]
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Source queue (requests per signal)",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"x": 5, "y": 0, "w": 19, "h": 8},
+      "interval": "5s",
+      "description": "Each signal has its own persistent queue. Size includes requests being processed or retried.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "spanNulls": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Capacity per signal"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    6,
+                    4
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "gray"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "otelcol_exporter_queue_size{job=\"otlp-pull\",role=\"source\",exporter=\"otlp_pull\"}",
+          "legendFormat": "{{data_type}}",
+          "interval": "5s"
+        },
+        {
+          "refId": "B",
+          "expr": "max(otelcol_exporter_queue_capacity{job=\"otlp-pull\",role=\"source\",exporter=\"otlp_pull\"})",
+          "legendFormat": "Capacity per signal",
+          "interval": "5s"
+        }
+      ],
+      "options": {
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Source sent per second",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"x": 0, "y": 8, "w": 12, "h": 7},
+      "interval": "5s",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "spanNulls": false
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(otelcol_exporter_sent_metric_points{job=\"otlp-pull\",role=\"source\",exporter=\"otlp_pull\"}[30s]) and on (job, role) up{job=\"otlp-pull\"} == 1",
+          "legendFormat": "Metric points",
+          "interval": "5s"
+        },
+        {
+          "refId": "B",
+          "expr": "rate(otelcol_exporter_sent_log_records{job=\"otlp-pull\",role=\"source\",exporter=\"otlp_pull\"}[30s]) and on (job, role) up{job=\"otlp-pull\"} == 1",
+          "legendFormat": "Log records",
+          "interval": "5s"
+        },
+        {
+          "refId": "C",
+          "expr": "rate(otelcol_exporter_sent_spans{job=\"otlp-pull\",role=\"source\",exporter=\"otlp_pull\"}[30s]) and on (job, role) up{job=\"otlp-pull\"} == 1",
+          "legendFormat": "Spans",
+          "interval": "5s"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Central accepted per second",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"x": 12, "y": 8, "w": 12, "h": 7},
+      "interval": "5s",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "spanNulls": false
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(otelcol_receiver_accepted_metric_points{job=\"otlp-pull\",role=\"central\",receiver=\"otlp_pull\"}[30s]) and on (job, role) up{job=\"otlp-pull\"} == 1",
+          "legendFormat": "Metric points",
+          "interval": "5s"
+        },
+        {
+          "refId": "B",
+          "expr": "rate(otelcol_receiver_accepted_log_records{job=\"otlp-pull\",role=\"central\",receiver=\"otlp_pull\"}[30s]) and on (job, role) up{job=\"otlp-pull\"} == 1",
+          "legendFormat": "Log records",
+          "interval": "5s"
+        },
+        {
+          "refId": "C",
+          "expr": "rate(otelcol_receiver_accepted_spans{job=\"otlp-pull\",role=\"central\",receiver=\"otlp_pull\"}[30s]) and on (job, role) up{job=\"otlp-pull\"} == 1",
+          "legendFormat": "Spans",
+          "interval": "5s"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Source failures per second",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"x": 0, "y": 15, "w": 12, "h": 7},
+      "interval": "5s",
+      "description": "Enqueue failures count items rejected by the queue. Send failures count items that failed during export. Each series may be absent until its first failure.",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "spanNulls": false
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(otelcol_exporter_send_failed_metric_points{job=\"otlp-pull\",role=\"source\",exporter=\"otlp_pull\"}[30s]) and on (job, role) up{job=\"otlp-pull\"} == 1",
+          "legendFormat": "Send · Metric points",
+          "interval": "5s"
+        },
+        {
+          "refId": "B",
+          "expr": "rate(otelcol_exporter_send_failed_log_records{job=\"otlp-pull\",role=\"source\",exporter=\"otlp_pull\"}[30s]) and on (job, role) up{job=\"otlp-pull\"} == 1",
+          "legendFormat": "Send · Log records",
+          "interval": "5s"
+        },
+        {
+          "refId": "C",
+          "expr": "rate(otelcol_exporter_send_failed_spans{job=\"otlp-pull\",role=\"source\",exporter=\"otlp_pull\"}[30s]) and on (job, role) up{job=\"otlp-pull\"} == 1",
+          "legendFormat": "Send · Spans",
+          "interval": "5s"
+        },
+        {
+          "refId": "D",
+          "expr": "rate(otelcol_exporter_enqueue_failed_metric_points{job=\"otlp-pull\",role=\"source\",exporter=\"otlp_pull\"}[30s]) and on (job, role) up{job=\"otlp-pull\"} == 1",
+          "legendFormat": "Enqueue · Metric points",
+          "interval": "5s"
+        },
+        {
+          "refId": "E",
+          "expr": "rate(otelcol_exporter_enqueue_failed_log_records{job=\"otlp-pull\",role=\"source\",exporter=\"otlp_pull\"}[30s]) and on (job, role) up{job=\"otlp-pull\"} == 1",
+          "legendFormat": "Enqueue · Log records",
+          "interval": "5s"
+        },
+        {
+          "refId": "F",
+          "expr": "rate(otelcol_exporter_enqueue_failed_spans{job=\"otlp-pull\",role=\"source\",exporter=\"otlp_pull\"}[30s]) and on (job, role) up{job=\"otlp-pull\"} == 1",
+          "legendFormat": "Enqueue · Spans",
+          "interval": "5s"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Collector resident memory",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"x": 12, "y": 15, "w": 12, "h": 7},
+      "interval": "5s",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "custom": {
+            "spanNulls": false
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "otelcol_process_memory_rss{job=\"otlp-pull\"}",
+          "legendFormat": "{{role}}",
+          "interval": "5s"
+        }
+      ]
+    }
+  ]
+}

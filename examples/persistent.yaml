@@ -1,0 +1,43 @@
+# Use synthetic data on loopback.
+# A full store can lose accepted requests. Raising the limit may not recover them.
+# Reserve space for database updates and reject new requests before the store fills.
+# See exporter/otlppullexporter/README.md for shutdown and recovery limits.
+extensions:
+  file_storage:
+    directory: ${env:QUEUE_DIR:-./build/queue}
+    create_directory: true
+    fsync: true
+    recreate: false
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: ${env:INGRESS:-127.0.0.1:4317}
+exporters:
+  otlp_pull:
+    endpoint: ${env:SOURCE:-127.0.0.1:14317}
+    sending_queue:
+      storage: file_storage
+      queue_size: 16
+      num_consumers: 2
+    timeout: 3s
+    retry_on_failure:
+      enabled: ${env:RETRY_ENABLED:-true}
+      initial_interval: 200ms
+      max_interval: 1s
+      max_elapsed_time: 0s
+service:
+  extensions: [file_storage]
+  telemetry:
+    metrics:
+      level: none
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      exporters: [otlp_pull]
+    logs:
+      receivers: [otlp]
+      exporters: [otlp_pull]
+    traces:
+      receivers: [otlp]
+      exporters: [otlp_pull]

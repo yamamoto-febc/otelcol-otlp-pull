@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="385" viewBox="0 0 800 385" role="img" aria-labelledby="title desc">
+  <title id="title">OTLP Pull connection protection and trust boundary</title>
+  <desc id="desc">Inside one trust domain, Central initiates authenticated Pull and ReportResult RPCs over TLS with certificate verification to the Source listener; the Source returns telemetry. OTLP ingress, metrics endpoints, queue storage, credentials, diagnostic data and downstream output need separate protection. TLS and receiver authentication do not authorize individual attempt IDs.</desc>
+  <defs>
+    <marker id="rpc-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#284b85"/></marker>
+    <marker id="data-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#006858"/></marker>
+  </defs>
+  <style>
+    text { font-family: Arial, sans-serif; font-size: 18px; fill: #162e48; text-anchor: middle }
+    .heading { font-size: 22px; font-weight: bold }
+    .label { font-size: 19px; font-weight: bold }
+    .detail { font-size: 17px }
+    .panel { fill: #eef3f8; stroke: #8397ac; stroke-width: 1.5 }
+    .node { fill: white; stroke: #47637e; stroke-width: 1.5 }
+    .rpc { fill: #284b85 }
+    .data { fill: #006858 }
+    .error { fill: #9b3c35 }
+  </style>
+  <rect width="800" height="385" rx="12" fill="#fbfcfe"/>
+  <rect x="12" y="12" width="776" height="334" rx="9" fill="none" stroke="#8397ac" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text class="heading" x="400" y="38">One trust domain</text>
+  <rect class="panel" x="24" y="54" width="238" height="278" rx="8"/>
+  <rect class="panel" x="538" y="54" width="238" height="278" rx="8"/>
+  <text class="heading" x="143" y="81">Source Collector</text>
+  <text class="heading" x="657" y="81">Central Collector</text>
+
+  <rect x="36" y="95" width="214" height="116" rx="5" fill="#e8f0f9" stroke="#284b85" stroke-width="1.5"/>
+  <text class="label rpc" x="143" y="143">Pull listener</text>
+  <text class="detail" x="143" y="164">Authenticate Central</text>
+  <rect x="550" y="95" width="214" height="116" rx="5" fill="#e8f0f9" stroke="#284b85" stroke-width="1.5"/>
+  <text class="label rpc" x="657" y="143">Pull receiver</text>
+  <text class="detail" x="657" y="164">Verify Source certificate</text>
+
+  <rect x="270" y="89" width="260" height="122" rx="7" fill="#eef7f4" stroke="#006858" stroke-width="1.5"/>
+  <text class="label data" x="400" y="113">TLS + authentication</text>
+  <text class="detail" x="400" y="133">When configured</text>
+  <path d="M550 148H250" fill="none" stroke="#284b85" stroke-width="2.3" stroke-dasharray="6 4" marker-end="url(#rpc-arrow)"/>
+  <text class="detail rpc" x="400" y="170">Pull / ReportResult</text>
+  <path d="M250 186H550" fill="none" stroke="#006858" stroke-width="2.3" marker-end="url(#data-arrow)"/>
+  <text class="detail data" x="400" y="204">OTLP payload</text>
+
+  <rect x="36" y="223" width="214" height="96" rx="5" fill="#fff" stroke="#8397ac"/>
+  <text class="detail" x="143" y="246">OTLP ingress / metrics</text>
+  <text class="detail" x="143" y="270">Queue storage</text>
+  <text class="detail" x="143" y="294">Keys / credentials / logs</text>
+  <rect x="550" y="223" width="214" height="96" rx="5" fill="#fff" stroke="#8397ac"/>
+  <text class="detail" x="657" y="246">Downstream output</text>
+  <text class="detail" x="657" y="270">Credentials / metrics</text>
+  <text class="detail" x="657" y="294">Diagnostic logs / traces</text>
+  <text class="label" x="400" y="252">Separate protection</text>
+  <text class="detail" x="400" y="276">Not secured by the</text>
+  <text class="detail" x="400" y="296">pull connection</text>
+  <path d="M270 271H250 M530 271H550" stroke="#8397ac" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+  <text class="detail" x="400" y="368">Trust authenticated receivers. Attempt IDs are not authorization.</text>
+</svg>

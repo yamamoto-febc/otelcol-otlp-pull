@@ -1,0 +1,24 @@
+# Collector build and default persistent queue
+/build/
+
+# Go tests, coverage and profiling
+*.test
+/coverage.out
+/cover.out
+/coverage.html
+/cpu.prof
+/mem.prof
+/block.prof
+/mutex.prof
+/trace.out
+
+# Local workspace and tool overrides
+/go.work
+/go.work.sum
+/mise.local.toml
+/.mise.local.toml
+/.env
+/.env.local
+
+# macOS Finder metadata
+.DS_Store

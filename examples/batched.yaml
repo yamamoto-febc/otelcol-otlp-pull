@@ -1,0 +1,35 @@
+# Use synthetic data on loopback.
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: ${env:INGRESS:-127.0.0.1:4317}
+exporters:
+  otlp_pull:
+    endpoint: ${env:SOURCE:-127.0.0.1:14317}
+    sending_queue:
+      num_consumers: 2
+      batch:
+        sizer: items
+        min_size: 2
+        max_size: 4
+        flush_timeout: 1s
+    timeout: 3s
+    retry_on_failure:
+      initial_interval: 200ms
+      max_interval: 1s
+      max_elapsed_time: 0s
+service:
+  telemetry:
+    metrics:
+      level: none
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      exporters: [otlp_pull]
+    logs:
+      receivers: [otlp]
+      exporters: [otlp_pull]
+    traces:
+      receivers: [otlp]
+      exporters: [otlp_pull]

@@ -59,13 +59,13 @@ ocb --config builder.yaml
 
 ### Build from a local checkout
 
-Install Make and [mise](https://mise.jdx.dev/). From the repository root, use the Go and OCB versions in [mise.toml](mise.toml) to build both components. With automatic installation enabled, mise installs only these two tools.
+Install Make. We recommend [mise](https://mise.jdx.dev/) for the Go and OCB versions in [mise.toml](mise.toml). From the repository root, run the following command to build both components. With automatic installation enabled, mise installs only these two tools.
 
 ```sh
-mise exec go github:open-telemetry/opentelemetry-collector-releases -- make build
+mise exec go github:open-telemetry/opentelemetry-collector-releases -- make
 ```
 
-If you already have Go and [OCB](https://github.com/open-telemetry/opentelemetry-collector-releases) on your PATH, run `make build` directly. Use Go at or above the minimum in [go.mod](go.mod) and match OCB to the Collector version in [builder.yaml](builder.yaml). For deployments, use a security-patched Go release.
+If you already have Go and [OCB](https://github.com/open-telemetry/opentelemetry-collector-releases) on your PATH, run `make` directly. Use Go at or above the minimum in [go.mod](go.mod) and match OCB to the Collector version in [builder.yaml](builder.yaml). For deployments, use a security-patched Go release.
 
 The build produces `build/otlp-pull-collector`.
 
@@ -79,6 +79,8 @@ To validate the examples, install OpenSSL with `req -addext` and Apache `htpassw
 | Stable Collector modules | 1.73.0 |
 
 ## Try it locally
+
+Use the [Docker Compose demo](examples/docker-compose/README.md) to explore all three signals in Grafana and watch Source's queues fill and drain across a Central restart.
 
 From the repository root, start Source and Central in separate terminals. Use synthetic data only. The debug exporter prints payloads.
 
@@ -117,7 +119,7 @@ In Central's debug output, look for `service.name: Str(otlp-pull-demo)` and the 
 
 ## Contributing
 
-Before opening an issue or pull request, read the [contribution guidelines](CONTRIBUTING.md).
+Run `go test ./...` for unit tests. After building the Collector, run `make integration` for process tests. See the [test suites and prerequisites](CONTRIBUTING.md#run-checks) and the [contribution guidelines](CONTRIBUTING.md) before submitting a change.
 
 ## License
 

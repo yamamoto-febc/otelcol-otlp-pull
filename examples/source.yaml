@@ -1,0 +1,34 @@
+# Use synthetic data on loopback.
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: ${env:INGRESS:-127.0.0.1:4317}
+exporters:
+  otlp_pull:
+    endpoint: ${env:SOURCE:-127.0.0.1:14317}
+    timeout: 3s
+    retry_on_failure:
+      initial_interval: 200ms
+      max_interval: 1s
+      max_elapsed_time: 0s
+service:
+  telemetry:
+    metrics:
+      level: normal
+      readers:
+        - pull:
+            exporter:
+              prometheus:
+                host: 127.0.0.1
+                port: ${env:SOURCE_METRICS_PORT:-8888}
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      exporters: [otlp_pull]
+    logs:
+      receivers: [otlp]
+      exporters: [otlp_pull]
+    traces:
+      receivers: [otlp]
+      exporters: [otlp_pull]

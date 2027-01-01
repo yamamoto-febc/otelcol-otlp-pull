@@ -1,0 +1,49 @@
+extensions:
+  file_storage:
+    directory: /queue
+    create_directory: true
+    fsync: true
+    recreate: false
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+
+exporters:
+  otlp_pull:
+    endpoint: 0.0.0.0:14317
+    # Allow time for polling, downstream export and the result RPC.
+    timeout: 10s
+    sending_queue:
+      storage: file_storage
+      sizer: requests
+      num_consumers: 2
+      queue_size: 128
+    retry_on_failure:
+      initial_interval: 200ms
+      max_interval: 1s
+      max_elapsed_time: 0s
+
+service:
+  extensions: [file_storage]
+  telemetry:
+    metrics:
+      level: normal
+      readers:
+        - pull:
+            exporter:
+              prometheus:
+                host: 0.0.0.0
+                port: 8888
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      exporters: [otlp_pull]
+    logs:
+      receivers: [otlp]
+      exporters: [otlp_pull]
+    traces:
+      receivers: [otlp]
+      exporters: [otlp_pull]

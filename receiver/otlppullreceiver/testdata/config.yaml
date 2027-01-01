@@ -1,0 +1,27 @@
+receivers:
+  otlp_pull:
+    endpoint: 127.0.0.1:14317
+  otlp_pull/multi:
+    endpoints: ["127.0.0.1:14317", "127.0.0.1:14318"]
+    poll_interval: 200ms
+    timeout: 3s
+    tls:
+      insecure: true
+  otlp_pull/unknown:
+    endpoint: 127.0.0.1:14317
+    poll_intervall: 200ms
+  otlp_pull/missing:
+    endpoints: []
+  otlp_pull/both:
+    endpoint: 127.0.0.1:14317
+    endpoints: ["127.0.0.1:14318"]
+  otlp_pull/duplicate:
+    endpoints: ["127.0.0.1:14317", "127.0.0.1:14317"]
+  otlp_pull/invalid_endpoint:
+    endpoints: ["127.0.0.1:14317", "missing-port"]
+  otlp_pull/timeout:
+    endpoint: 127.0.0.1:14317
+    timeout: 0s
+  otlp_pull/interval:
+    endpoint: 127.0.0.1:14317
+    poll_interval: -1s

@@ -1,0 +1,115 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  GOWORK: 'off'
+  GOTOOLCHAIN: local
+  GOPRIVATE: github.com/yamamoto-febc/otelcol-otlp-pull
+  GOVCS: 'private:off,public:git|hg'
+  GOPROXY: https://proxy.golang.org
+  GOSUMDB: sum.golang.org
+
+jobs:
+  compatibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # Library floor and current patches, independent of the mise lockfile.
+        go: ['1.26.0', '1.26.12', '1.27.5']
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version: ${{ matrix.go }}
+          cache: false
+      - name: Build and test with the selected compiler
+        run: |
+          go telemetry off
+          test "$(go env GOVERSION)" = "go${{ matrix.go }}"
+          make compatibility
+          git diff --exit-code HEAD
+
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
+        with:
+          version: '2026.12.3'
+          cache: false
+          install_args: --locked
+      - name: Verify Go version and external prerequisites
+        run: |
+          go telemetry off
+          test "$(go env GOVERSION)" = "go$(mise current go)"
+          command -v openssl htpasswd
+      - name: Check the library Go version and absence of a toolchain directive
+        run: go mod edit -json | jq -e '.Go == "1.26.0" and .Toolchain == null'
+      - name: Verify generated sources and module dependencies
+        run: |
+          make generate
+          git diff --exit-code HEAD
+          test -z "$(git ls-files --others --exclude-standard)"
+      - name: Verify and compile all test suites and scan dependencies
+        run: |
+          curl --fail --silent --show-error --location --retry 3 \
+            -o "$RUNNER_TEMP/vulndb.zip" https://vuln.go.dev/vulndb.zip
+          unzip -q "$RUNNER_TEMP/vulndb.zip" -d "$RUNNER_TEMP/vulndb"
+          make check VULN_DB="file://$RUNNER_TEMP/vulndb"
+      - name: Lint all test suites
+        run: make lint
+      - name: Unit tests and race detection
+        run: |
+          make test
+          make race
+          go test -count=1 -cover ./receiver/... ./exporter/...
+      - name: Check file descriptors during connection churn
+        run: |
+          test -d /proc/self/fd
+          go test -race -count=1 -v -tags=load ./exporter/...
+      - name: Build Collector and inspect the resolved modules
+        run: |
+          make build
+          go -C build mod tidy -diff
+          go -C build mod verify
+          cat build/go.mod
+          go version -m build/otlp-pull-collector
+      - name: Scan the reference Collector binary
+        run: govulncheck -mode binary -db "file://$RUNNER_TEMP/vulndb" build/otlp-pull-collector
+      - name: Validate examples
+        run: make validate
+      - name: Run required process tests
+        env:
+          GOFLAGS: -json
+        run: |
+          targets=(integration)
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            targets+=(outage)
+          fi
+          for target in "${targets[@]}"; do
+            make -s "$target" | jq -js '
+              (.[] | .Output // empty),
+              if any(.[]; .Action == "skip") then error("required test skipped")
+              elif all(.[]; .Action != "pass" or .Test == null) then error("no tests passed")
+              else empty end'
+          done
+      - name: Confirm a clean checkout after verification
+        run: |
+          git diff --exit-code HEAD
+          test -z "$(git ls-files --others --exclude-standard)"
