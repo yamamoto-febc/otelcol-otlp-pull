@@ -3,7 +3,6 @@ on:
   push:
     branches: [main]
 
-# Activate only in the public module repository after reviewing the release gates.
 permissions: {}
 concurrency:
   group: tagpr-main

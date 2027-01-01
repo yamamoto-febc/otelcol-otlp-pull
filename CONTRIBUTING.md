@@ -88,19 +88,28 @@ In a copy of [builder.yaml](builder.yaml), replace both `v0.0.0` entries with th
 
 ## Prepare a release
 
-### First release
+The [receiver and exporter share one Go module](docs/adr/0003-wire-compatibility.md). [tagpr](https://github.com/Songmu/tagpr/tree/v1.22.1) uses [Git tags as the sole version source](.tagpr). Use root tags such as `v0.1.0` for both components. Before releasing v2 or later, update the [module path and imports](https://go.dev/ref/mod#major-version-suffixes) and the builder configuration.
 
-Include `VERSION` with `v0.1.0` in the commit that adds the components. Verify the Go module path, builder imports, release notes and checks for that commit. After publication approval, create the annotated `v0.1.0` tag manually on the reviewed commit. Verify the tag and commit in the module repository. The first release distributes the Go module.
+### Enable release automation
 
-### Later releases
+The [workflow](.github/workflows/tagpr.yml) runs only on `main` in the public `yamamoto-febc/otelcol-otlp-pull` repository. Before activation, review the workflow permissions and approve publication.
 
-Use [tagpr](https://github.com/Songmu/tagpr/tree/v1.22.1) starting with `v0.1.1`. The [workflow template](.github/workflows/tagpr.yml.in) checks the repository and visibility before running.
+1. Protect `main` with required maintainer review, up-to-date branches and all [CI](.github/workflows/ci.yml) checks, including every compatibility job. Disallow bypass and direct pushes.
+2. In **Settings → Actions → General → Workflow permissions**, keep the default token read-only and enable **Allow GitHub Actions to create and approve pull requests**. Only the release job grants `GITHUB_TOKEN` write access to contents and pull requests and read access to issues. Maintainers approve and merge the release PR.
+3. Check that repository rules allow tagpr to rebuild its own `tagpr-from-*` branch and create `v*` tags. Its generated commits lack DCO trailers. Resolve the bot sign-off policy with maintainers and verify signing requirements before activation. Keep the [sign-off requirement](#sign-off-each-commit) for contributors. tagpr creates [lightweight tags](https://github.com/Songmu/tagpr/blob/v1.22.1/docs/guides/tag-and-release.md#signed-tags) by default.
 
-1. Enable CI after reviewing its permissions and execution conditions. Protect `main` with required maintainer review, up-to-date branches and all required checks, including every compatibility job when present. Disallow bypass and direct pushes. Check that the release bot can update its own branch and create version tags under the repository rules.
-2. Allow Actions to create pull requests in the target repository. Keep the default token read-only and grant the release job contents and pull request write access and issues read access. The bot does not approve or merge its PR. Check that rules permit tagpr to rebuild its own `tagpr-from-*` branch. Its generated commits lack DCO trailers. Resolve the bot sign-off policy with maintainers and verify signing requirements before activation.
-3. After approval, enable the template as `.github/workflows/tagpr.yml` on public `main`. A push prepares or refreshes a release PR. Confirm that tagpr recognizes the initial tag and that the proposed version matches the intended release.
-4. Review the proposed version and diff, including any generated `.github/release.yml`. The [version file overrides label suggestions](https://github.com/Songmu/tagpr/blob/v1.22.1/docs/guides/versioning.md). Recheck it after each refresh. Approve pending [bot-triggered CI runs](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow) and require passing checks on the latest head. Record verification and limitations in the release notes.
-5. Merge only when ready to release. The next run tags the merged commit with the reviewed SemVer version. Verify the tag and commit in the module repository. This configuration creates no GitHub Release or separate changelog. A tag pushed with `GITHUB_TOKEN` does not trigger a tag-push workflow.
+### Select the first version
+
+1. Confirm that the module repository has no release tags. Add the `minor` label to the PR that introduces tagpr before merging it. With no tags, tagpr starts from `v0.0.0` and uses the merged PR's label to propose `v0.1.0`.
+2. The first push to public `main` with the workflow in place creates the release PR from `tagpr-from-v0.0.0`. If the workflow was merged while the repository was private, the next push after publication starts it.
+3. Check that the release PR has `tagpr:minor` and no major label. If tagpr proposes the default `v0.0.1`, add `tagpr:minor` to the release PR and wait for the next push to `main` to refresh it. Changing a label alone does not start the workflow.
+4. Confirm that the title and the first entry in `CHANGELOG.md` both show `v0.1.0` before following the review steps below. The initial components were committed directly, so check that the PR-based notes describe what ships.
+
+### Review and publish each release
+
+1. Each push to `main` refreshes the open release PR or starts a new one. The [version rules](https://github.com/Songmu/tagpr/blob/v1.22.1/docs/guides/versioning.md) default to a patch bump. Merged PRs labeled `minor` or `major` can add `tagpr:minor` or `tagpr:major` to the release PR. Major takes precedence. Check the labels again after every refresh and immediately before merging. tagpr calculates the final tag from the labels at merge time.
+2. Review the diff and generated notes. [GitHub generates the notes](https://github.com/Songmu/tagpr/blob/v1.22.1/docs/guides/changelog-and-releases.md) from merged PRs. [Release notes configuration](.github/release.yml) excludes tagpr's own PRs. Approve pending [bot-triggered CI runs](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow) after each update. Require passing checks on the latest head and record verification and limitations in the PR.
+3. Merge the release PR only when ready to publish. The resulting push to `main` runs tagpr, which tags the merged commit and publishes a GitHub Release in the same workflow. Wait for it to finish before merging another PR. Verify that the tag points to the release commit and that the published notes match the intended changes. [Build from the release](#build-from-a-release) to check module resolution.
 
 ## Sign off each commit
 
