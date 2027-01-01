@@ -6,7 +6,7 @@ OTLP Pull lets the receiving OpenTelemetry Collector (Central) connect to the se
 
 OTLP Pull carries standard OpenTelemetry Protocol (OTLP) payloads over its own pull protocol outside the official OTLP specification. Standard OTLP clients cannot communicate directly with the pull endpoint.
 
-![Central opens the gRPC connection to Source. Telemetry travels back in Pull responses.](docs/architecture.svg)
+[![The network blocks OTLP push from Source to Central. With OTLP Pull, Central connects to Source and receives telemetry in the response.](docs/otlp-push-and-pull.webp)](docs/otlp-push-and-pull.webp)
 
 > [!IMPORTANT]
 > OTLP Pull is experimental. The receiver and exporter have Development stability for metrics, logs and traces.
@@ -14,6 +14,8 @@ OTLP Pull carries standard OpenTelemetry Protocol (OTLP) payloads over its own p
 ## Usage
 
 Add the [exporter](exporter/otlppullexporter/README.md) to the Source pipeline and the [receiver](receiver/otlppullreceiver/README.md) to the corresponding Central pipeline. The following snippets illustrate Collectors running on separate hosts. For network deployments, restrict access to trusted receivers and follow the [security policy](SECURITY.md).
+
+[![An application sends telemetry to Source's OTLP receiver. Central's otlp_pull receiver polls Source's otlp_pull exporter for queued telemetry. Central's OTLP exporter forwards it to the backend.](docs/otlp-pull-architecture.webp)](docs/otlp-pull-architecture.webp)
 
 **Source** serves queued telemetry on a fixed address.
 
