@@ -7,7 +7,7 @@ x-telemetrygen: &telemetrygen
 
 services:
   source:
-    image: ${COMPOSE_PROJECT_NAME}-collector:0.167.0
+    image: ${COMPOSE_PROJECT_NAME}-collector:local
     pull_policy: build
     build:
       context: ../..
@@ -24,7 +24,7 @@ services:
       retries: 6
 
   central:
-    image: ${COMPOSE_PROJECT_NAME}-collector:0.167.0
+    image: ${COMPOSE_PROJECT_NAME}-collector:local
     pull_policy: never
     command: ["--config=/collector.yaml"]
     volumes:

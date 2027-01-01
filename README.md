@@ -51,11 +51,17 @@ If Central needs batching and persistent admission, consider batching in the dow
 
 Install [OpenTelemetry Collector Builder (OCB)](https://github.com/open-telemetry/opentelemetry-collector-releases) v0.167.0 and a security-patched Go release that meets the minimum in [go.mod](go.mod).
 
-Copy [builder.yaml](builder.yaml) into a new directory. For both the OTLP Pull exporter and receiver, change `v0.0.0` to `v0.1.0`. Remove the `replaces` block so OCB fetches the published module. Run this command in that directory.
+Clone the release tag and generate an OCB configuration for that version. Use the same tag for the checkout and the generated configuration. The script removes the local replacement so OCB fetches the published module.
 
 ```sh
+git clone --depth 1 --branch v0.1.0 https://github.com/yamamoto-febc/otelcol-otlp-pull.git otlp-pull
+mkdir collector
+cd collector
+sh ../otlp-pull/scripts/release-builder.sh v0.1.0 > builder.yaml
 ocb --config builder.yaml
 ```
+
+For a later release, use its tag in both commands. The Collector binary is written to `build/otlp-pull-collector`.
 
 ### Build from a local checkout
 
