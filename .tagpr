@@ -1,7 +1,7 @@
 [tagpr]
     releaseBranch = main
-    versionFile = VERSION
+    versionFile = -
     vPrefix = true
-    changelog = false
-    release = false
-    templateText = "Release {{.NextVersion}}\n\n## Change\n\nVERSION とリリース対象を確認してください。マージ後に tagpr が {{.NextVersion}} のタグを作成します。\n\n## Verification\n\n必須チェックの結果と未検証事項を確認し、メンテナーの承認を得てください。"
+    changelog = true
+    release = true
+    templateText = "Release {{.NextVersion}}\n\n## Change\n\nMerging this PR triggers tagpr to create the tag and publish a GitHub Release. Before merging, confirm that the PR labels select {{.NextVersion}} and that the first entry in CHANGELOG.md shows the same version.\n\n{{.Changelog}}\n\n## Verification\n\nConfirm that all required checks passed on the latest commit, review any unverified cases and obtain maintainer approval."
