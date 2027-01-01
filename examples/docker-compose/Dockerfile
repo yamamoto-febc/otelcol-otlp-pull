@@ -11,7 +11,7 @@ RUN case "$TARGETARCH" in \
     echo "$checksum  /usr/local/bin/ocb" | sha256sum -c - && \
     chmod +x /usr/local/bin/ocb
 
-ENV GOWORK=off GOTOOLCHAIN=local CGO_ENABLED=0 GOPRIVATE=github.com/yamamoto-febc
+ENV GOWORK=off GOTOOLCHAIN=local CGO_ENABLED=0 GOPRIVATE=github.com/yamamoto-febc/otelcol-otlp-pull
 WORKDIR /src
 COPY builder.yaml go.mod go.sum ./
 COPY exporter/otlppullexporter/ exporter/otlppullexporter/

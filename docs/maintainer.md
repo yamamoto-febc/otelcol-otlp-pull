@@ -54,7 +54,7 @@ The [release workflow](../.github/workflows/tagpr.yml) runs on pushes to `main` 
 3. Approve any pending [bot-triggered CI runs](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow) after each update. Require passing checks on the latest head and record verification and limitations in the PR.
 4. Immediately before merging, confirm that the labels, PR title and first entry in `CHANGELOG.md` all select the intended version. tagpr calculates the final tag from the labels at merge time.
 5. Merge only when ready to publish. The push to `main` triggers tagpr to tag the merged commit and publish a GitHub Release in the same run. Wait for it to finish before merging another PR.
-6. Verify the tag target and published notes. Follow [Build from a release](../README.md#build-from-a-release) with the new tag for both components to check module resolution.
+6. Verify the tag target and published notes. Follow [Build from a release](../README.md#build-from-a-release) with the new tag for both components to check module resolution. The release builder script takes the tag explicitly. The version in the local builder configuration is replaced by the checkout and does not need to track each release.
 
 ## Licensing
 

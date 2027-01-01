@@ -63,6 +63,7 @@ jobs:
         run: go mod edit -json | jq -e '.Go == "1.26.0" and .Toolchain == null'
       - name: Verify generated sources and module dependencies
         run: |
+          sh scripts/test-release-builder.sh
           make generate
           git diff --exit-code HEAD
           test -z "$(git ls-files --others --exclude-standard)"
