@@ -119,7 +119,7 @@ In Central's debug output, look for `service.name: Str(otlp-pull-demo)` and the 
 
 ## Contributing
 
-Run `go test ./...` for unit tests. After building the Collector, run `make integration` for process tests. See the [test suites and prerequisites](CONTRIBUTING.md#run-checks) and the [contribution guidelines](CONTRIBUTING.md) before submitting a change.
+See the [contributor guide](CONTRIBUTING.md) for issues, pull requests and [local checks](CONTRIBUTING.md#run-checks). The [maintainer guide](docs/maintainer.md) covers repository settings, privileged checks and releases.
 
 ## License
 

@@ -2,7 +2,7 @@
 
 Watch metrics, logs and traces flow through two OpenTelemetry Collectors. Stop the receiving Collector (Central) to see the sending Collector (Source) buffer requests, then restart Central to drain the queues.
 
-**Use synthetic data on a trusted local machine only.** This demo uses plaintext OTLP and OTLP Pull without authentication. Grafana allows anonymous access. Only Grafana is published on the host, at `127.0.0.1:3000`. The Compose networks group services but allow traffic in both directions. See the [security policy](../../SECURITY.md) and the [Linux network isolation test instructions](../../CONTRIBUTING.md#run-checks).
+**Use synthetic data on a trusted local machine only.** This demo uses plaintext OTLP and OTLP Pull without authentication. Grafana allows anonymous access. Only Grafana is published on the host, at `127.0.0.1:3000`. The Compose networks group services but allow traffic in both directions. See the [security policy](../../SECURITY.md) and the [Linux network isolation test instructions](../../docs/maintainer.md#linux-network-isolation).
 
 ## Start the demo
 
