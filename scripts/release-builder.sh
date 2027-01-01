@@ -8,7 +8,7 @@ fi
 
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 # The checkout uses a local replacement. Remove it for a published module build.
-awk -v version="$1" '
+if ! awk -v version="$1" '
   BEGIN { module = "github.com/yamamoto-febc/otelcol-otlp-pull" }
   /^replaces:/ { replacing = 1; next }
   replacing && /^  - github\.com\/yamamoto-febc\/otelcol-otlp-pull => \.\.$/ {
@@ -18,16 +18,19 @@ awk -v version="$1" '
   replacing && /^[[:space:]]/ { exit 1 }
   replacing { replacing = 0 }
   $1 == "-" && $2 == "gomod:" && $3 == module {
-    $4 = version
-    print "  - gomod: " module " " version
+    if ($4 !~ /^v[0-9]+\.[0-9]+\.[0-9]+$/ || (NF > 4 && $5 !~ /^#/)) exit 1
+    sub(/[[:space:]]+v[0-9]+\.[0-9]+\.[0-9]+/, " " version)
+    print
     components++
     next
   }
   { print }
   END {
     if (components != 2 || replacements != 1) {
-      print "Unexpected builder.yaml module or replacement layout" > "/dev/stderr"
       exit 1
     }
   }
-' "$root/builder.yaml"
+' "$root/builder.yaml"; then
+  echo "Unexpected builder.yaml module or replacement layout" >&2
+  exit 1
+fi
