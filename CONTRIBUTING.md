@@ -62,7 +62,9 @@ OTLP_PULL_COLLECTOR="$PWD/build/otlp-pull-collector" \
 
 Use `-run` with `-tags=experiment` to select `TestDelivery` or `TestDrain` individually. For outage tests, set `OTLP_PULL_OUTAGE` to a Go duration of at least five seconds. The Makefile defaults to eight seconds. For example, run `make outage OTLP_PULL_OUTAGE=15s`. Above one minute, only the memory and persistent scenarios run.
 
-Run `make isolation` only after reviewing the commit and the disposable Linux host. Build the Collector at the default path first. Use a non-root account distinct from UID 65534 with sudo access, `unshare`, `ip`, `nft`, `setpriv` and Python 3. The [script](integration/linux-network.sh) creates a network namespace, restricts outbound connections from the Source UID and supplies the isolated Source launcher. The tag alone only selects Go tests. For the [manual workflow](.github/workflows/isolation.yml), review the exact commit, set `ISOLATION_REVIEWED_SHA` to its full SHA and dispatch on `main` with the same `reviewed_sha`. Clear the variable after the run.
+Run `make isolation` only after reviewing the commit and the disposable Linux host. Build the Collector at the default path first. Use a non-root account distinct from UID 65534 with sudo access, `unshare`, `ip`, `nft`, `setpriv` and Python 3. The [script](integration/linux-network.sh) creates a network namespace, restricts outbound connections from the Source UID and supplies the isolated Source launcher. The tag alone only selects Go tests.
+
+To run [Linux network isolation](.github/workflows/isolation.yml) manually in GitHub Actions, select a branch under **Run workflow**. The job checks out the commit at the tip of that branch when you start the run (`github.sha`). Grant repository write access only to trusted users because they can run branch code with sudo access on the disposable runner.
 
 - Run `make verify` to check formatting, vet and compile the combined test suites, and verify the module dependencies. Run `make lint` to lint the same code. Linux includes the isolation tests. The [lint configuration](.golangci.yml) checks error paths, result handling, resource cleanup, duration arithmetic and test assertions. Use a specific linter name and explain each necessary suppression at the call site. Remove unused suppressions.
 - Check coverage with `go test -count=1 -cover ./receiver/... ./exporter/...`.
@@ -110,4 +112,4 @@ The DCO alone does not grant relicensing rights. Before accepting external code,
 
 ## Automation under review
 
-Enable the `.github/` workflow and dependency-update templates only after approving runner data transfers, permissions and retention. Run privileged isolation checks only on a disposable Linux host after separate reviews of the environment and exact commit.
+Enable the `.github/` workflow and dependency-update templates only after approving runner data transfers, permissions and retention. Run privileged isolation checks only on a disposable Linux host.
